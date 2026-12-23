@@ -1,0 +1,481 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jingle Christmas Quiz | IEEE 2026</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #071d18, #123d2c, #701c2b);
+  color: white;
+  min-height: 100vh;
+  padding: 20px;
+}
+
+.container {
+  max-width: 650px;
+  margin: 35px auto;
+  background: rgba(255,255,255,0.10);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+}
+
+header {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+header h1 {
+  color: #ffd166;
+  font-size: 32px;
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #eeeeee;
+  line-height: 1.5;
+}
+
+.decoration {
+  font-size: 35px;
+  text-align: center;
+  margin: 12px;
+}
+
+input {
+  width: 100%;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  margin: 15px 0;
+  font-size: 16px;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  border-radius: 10px;
+  padding: 14px 18px;
+  font-size: 16px;
+  font-weight: bold;
+  transition: 0.2s;
+}
+
+button:hover {
+  transform: translateY(-2px);
+}
+
+.primary {
+  background: #e63946;
+  color: white;
+  width: 100%;
+}
+
+.option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  margin: 10px 0;
+  background: #ffffff;
+  color: #183329;
+}
+
+.option.selected {
+  background: #ffd166;
+  outline: 3px solid white;
+}
+
+.option:disabled {
+  cursor: default;
+  opacity: 0.9;
+}
+
+.info {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 18px 0;
+  flex-wrap: wrap;
+  color: #ffd166;
+  font-weight: bold;
+}
+
+.progress {
+  height: 10px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 15px 0 25px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #ffd166;
+  transition: width 0.3s;
+}
+
+.question {
+  font-size: 21px;
+  line-height: 1.5;
+  margin: 20px 0;
+}
+
+.hidden {
+  display: none;
+}
+
+.result {
+  text-align: center;
+}
+
+.result h2 {
+  color: #ffd166;
+  font-size: 30px;
+}
+
+.score {
+  font-size: 55px;
+  color: #ffd166;
+  font-weight: bold;
+  margin: 20px;
+}
+
+footer {
+  text-align: center;
+  color: #ddd;
+  font-size: 12px;
+  margin-top: 25px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+  <div class="decoration">🎄 🎅 🎁</div>
+  <h1>Jingle Christmas Quiz</h1>
+  <p>IEEE Student Branch | Christmas Celebration 2026</p>
+  <p>Test your knowledge and celebrate the spirit of Christmas!</p>
+</header>
+
+<section id="welcome">
+  <h2>Welcome, Quiz Champion! 🌟</h2>
+  <p>Enter your name and get ready for 20 exciting questions.</p>
+  <input type="text" id="playerName" placeholder="Enter your name">
+  <button class="primary" onclick="startQuiz()">Start Quiz 🎄</button>
+</section>
+
+<section id="quiz" class="hidden">
+
+  <div class="info">
+    <span id="questionNumber">Question 1/20</span>
+    <span id="timer">⏱ 15 seconds</span>
+  </div>
+
+  <div class="progress">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <div class="question" id="questionText"></div>
+
+  <div id="options"></div>
+
+  <button class="primary" id="nextButton" onclick="nextQuestion()" disabled>
+    Next Question →
+  </button>
+
+</section>
+
+<section id="result" class="hidden result">
+  <div class="decoration">🎉 🎄 🎉</div>
+  <h2>Quiz Completed!</h2>
+  <p id="greeting"></p>
+  <div class="score" id="finalScore"></div>
+  <p id="performance"></p>
+  <p id="correctAnswers"></p>
+  <button class="primary" onclick="restartQuiz()">Play Again 🔄</button>
+</section>
+
+<footer>
+  <p>Organised by IEEE Student Branch</p>
+  <p>Celebrate • Learn • Enjoy • Share</p>
+</footer>
+
+</div>
+
+<script>
+
+const questions = [
+{
+q:"On which date is Christmas celebrated?",
+o:["December 24","December 25","December 26","January 1"],
+a:1
+},
+{
+q:"In which town was Jesus born according to the Bible?",
+o:["Jerusalem","Nazareth","Bethlehem","Rome"],
+a:2
+},
+{
+q:"Which country is commonly credited with starting the Christmas tree tradition?",
+o:["Germany","France","Italy","Spain"],
+a:0
+},
+{
+q:"What is the name of the reindeer with a glowing red nose?",
+o:["Dasher","Comet","Rudolph","Blitzen"],
+a:2
+},
+{
+q:"What is traditionally placed at the top of a Christmas tree?",
+o:["Bell","Star","Snowman","Candy cane"],
+a:1
+},
+{
+q:"Which plant is traditionally associated with kissing at Christmas?",
+o:["Rose","Sunflower","Mistletoe","Tulip"],
+a:2
+},
+{
+q:"What colour is Santa Claus's traditional suit?",
+o:["Blue","Green","Red","Yellow"],
+a:2
+},
+{
+q:"Which famous Christmas ballet features the Sugar Plum Fairy?",
+o:["Swan Lake","The Nutcracker","Cinderella","Sleeping Beauty"],
+a:1
+},
+{
+q:"What are Santa's helpers commonly called?",
+o:["Elves","Giants","Fairies","Trolls"],
+a:0
+},
+{
+q:"Which popular Christmas song begins with 'Dashing through the snow'?",
+o:["Silent Night","Jingle Bells","Joy to the World","Deck the Halls"],
+a:1
+},
+{
+q:"What is Frosty the Snowman's nose made of?",
+o:["A carrot","A button","A potato","A cherry"],
+a:1
+},
+{
+q:"Which beverage is traditionally associated with Christmas and often made with milk and eggs?",
+o:["Lemonade","Eggnog","Iced tea","Orange juice"],
+a:1
+},
+{
+q:"What is the period leading up to Christmas called in many Christian traditions?",
+o:["Lent","Advent","Easter","Pentecost"],
+a:1
+},
+{
+q:"Which country is famous for the Christmas tradition of the Yule Lads?",
+o:["Iceland","Brazil","Japan","Egypt"],
+a:0
+},
+{
+q:"In the song 'The Twelve Days of Christmas', what is given on the first day?",
+o:["Two turtle doves","A golden ring","A partridge in a pear tree","Five gold rings"],
+a:2
+},
+{
+q:"Which reindeer is NOT one of Santa's original eight reindeer in the famous poem?",
+o:["Dasher","Dancer","Rudolph","Prancer"],
+a:2
+},
+{
+q:"Which famous Christmas character says 'Bah, humbug!'?",
+o:["Scrooge","Santa Claus","Frosty","The Grinch"],
+a:0
+},
+{
+q:"What is the name of the main character in the movie Home Alone?",
+o:["Harry","Kevin","Charlie","Peter"],
+a:1
+},
+{
+q:"Which decoration is often shaped like a striped cane?",
+o:["Candy cane","Snowflake","Wreath","Bauble"],
+a:0
+},
+{
+q:"What does the word 'Noel' commonly mean?",
+o:["Winter","Snow","Christmas","Gift"],
+a:2
+}
+];
+
+let currentQuestion = 0;
+let score = 0;
+let selected = false;
+let timeLeft = 15;
+let timerInterval;
+let player = "Friend";
+
+function startQuiz() {
+  const name = document.getElementById("playerName").value.trim();
+
+  if (!name) {
+    alert("Please enter your name!");
+    return;
+  }
+
+  player = name;
+  currentQuestion = 0;
+  score = 0;
+
+  document.getElementById("welcome").classList.add("hidden");
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("quiz").classList.remove("hidden");
+
+  showQuestion();
+}
+
+function showQuestion() {
+  clearInterval(timerInterval);
+  selected = false;
+  timeLeft = 15;
+
+  const q = questions[currentQuestion];
+
+  document.getElementById("questionNumber").textContent =
+    "Question " + (currentQuestion + 1) + "/" + questions.length;
+
+  document.getElementById("questionText").textContent = q.q;
+
+  document.getElementById("progressBar").style.width =
+    (currentQuestion / questions.length * 100) + "%";
+
+  const options = document.getElementById("options");
+  options.innerHTML = "";
+
+  q.o.forEach((option, index) => {
+    const button = document.createElement("button");
+    button.className = "option";
+    button.textContent =
+      String.fromCharCode(65 + index) + ". " + option;
+
+    button.onclick = () => selectAnswer(index, button);
+    options.appendChild(button);
+  });
+
+  document.getElementById("nextButton").disabled = true;
+  document.getElementById("nextButton").textContent =
+    currentQuestion === questions.length - 1
+    ? "Finish Quiz 🏆"
+    : "Next Question →";
+
+  updateTimer();
+
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    updateTimer();
+
+    if (timeLeft <= 0) {
+      clearInterval(timerInterval);
+      disableOptions();
+      document.getElementById("nextButton").disabled = false;
+    }
+  }, 1000);
+}
+
+function updateTimer() {
+  document.getElementById("timer").textContent =
+    "⏱ " + timeLeft + " seconds";
+}
+
+function selectAnswer(index, button) {
+  if (selected) return;
+
+  selected = true;
+  clearInterval(timerInterval);
+
+  if (index === questions[currentQuestion].a) {
+    score++;
+    button.style.background = "#58d68d";
+  } else {
+    button.style.background = "#ff7777";
+    const correct = questions[currentQuestion].a;
+    document.querySelectorAll(".option")[correct].style.background = "#58d68d";
+  }
+
+  disableOptions();
+  document.getElementById("nextButton").disabled = false;
+}
+
+function disableOptions() {
+  document.querySelectorAll(".option").forEach(button => {
+    button.disabled = true;
+  });
+}
+
+function nextQuestion() {
+  clearInterval(timerInterval);
+
+  if (currentQuestion < questions.length - 1) {
+    currentQuestion++;
+    showQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  clearInterval(timerInterval);
+
+  document.getElementById("quiz").classList.add("hidden");
+  document.getElementById("result").classList.remove("hidden");
+
+  document.getElementById("progressBar").style.width = "100%";
+
+  document.getElementById("greeting").textContent =
+    "Congratulations, " + player + "!";
+
+  document.getElementById("finalScore").textContent =
+    score + " / " + questions.length;
+
+  document.getElementById("correctAnswers").textContent =
+    "Correct answers: " + score + " out of " + questions.length;
+
+  let message;
+
+  if (score >= 18) {
+    message = "Outstanding! You are a Christmas Superstar! 🌟";
+  } else if (score >= 14) {
+    message = "Excellent work! Merry Christmas! 🎅";
+  } else if (score >= 10) {
+    message = "Good effort! Keep spreading Christmas joy! 🎁";
+  } else {
+    message = "Nice try! Keep learning and enjoy Christmas! 🎄";
+  }
+
+  document.getElementById("performance").textContent = message;
+}
+
+function restartQuiz() {
+  document.getElementById("result").classList.add("hidden");
+  document.getElementById("welcome").classList.remove("hidden");
+  document.getElementById("playerName").value = "";
+}
+
+</script>
+
+</body>
+</html>
